@@ -159,7 +159,7 @@ int main(void) {
             if (!player) { printf("Сначала создайте персонажа!\n"); break; }
             if (player->stamina <= 0) { printf("Нет сил на приключения. Отдохните!\n"); break; }
             if (current_hour == SLEEP_BOUNDARY) { printf("02:00 ночи. Фермер должен спать!\n"); break; }
-            play_adventure(player, &current_day, &current_hour);
+			play_adventure(player, &current_day, &current_hour, items);
             break;
         }
     }
