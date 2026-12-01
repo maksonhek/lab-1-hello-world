@@ -7,10 +7,22 @@
 struct Player *player_create(void) {
     struct Player *p = malloc(sizeof(struct Player));
     if (!p) { printf("Ошибка: не хватило памяти!\n"); return NULL; }
+    
     read_farmer_name(p->name, MAX_FARMER_NAME_LEN);
-    p->max_hp = HP_MAX_DEFAULT; p->hp = p->max_hp;
-    p->max_stamina = STAMINA_MAX_DEFAULT; p->stamina = p->max_stamina;
-    p->gold = GOLD_START; p->x = 0; p->y = 0;
+    
+    p->max_hp = HP_MAX_DEFAULT; 
+    p->hp = p->max_hp;
+    p->max_stamina = STAMINA_MAX_DEFAULT; 
+    p->stamina = p->max_stamina;
+    p->gold = GOLD_START; 
+    p->x = 0; 
+    p->y = 0;
+    
+    p->attack = PLAYER_BASE_ATTACK;
+    p->defense = PLAYER_BASE_DEFENSE;
+    p->crit_chance = PLAYER_BASE_CRIT;
+    p->dodge_chance = PLAYER_BASE_DODGE;
+    
     p->backpack.max_weight = BACKPACK_BASE_CAP;
     p->backpack.current_weight = 0;
     p->backpack.state = LOAD_LIGHT;
@@ -28,6 +40,26 @@ void player_destroy(struct Player *p) {
     if (!p) return;
     printf("Память структуры по адресу %p освобождена\n", (void *)p);
     free(p);
+}
+
+int player_take_damage(struct Player *p, int enemy_attack) {
+    if (!p) return 0;
+
+    int damage = enemy_attack - (p->defense / 2);
+
+    if (damage < 1) {
+        damage = 1;
+    }
+
+    p->hp -= damage;
+    printf("Вы получили %d урона! (Ваше HP: %d/%d)\n", damage, p->hp, p->max_hp);
+
+    if (p->hp <= 0) {
+        p->hp = 0;
+        return 1;
+    }
+    
+    return 0;
 }
 
 void player_update_weight(struct Player *p, const struct Item items[]) {
@@ -70,6 +102,10 @@ void player_print_card(const struct Player *p, int day, int hour, const struct I
     printf("\n=============== КАРТОЧКА ПЕРСОНАЖА ===============\n");
     printf("  Имя:        %s\n  HP:         %d/%d\n", p->name, p->hp, p->max_hp);
     printf("  Stamina:    %d/%d\n  Золото:     %d\n", p->stamina, p->max_stamina, p->gold);
+    
+    printf("  Атака:      %d (Крит: %d%%)\n", p->attack, p->crit_chance);
+    printf("  Защита:     %d (Уклонение: %d%%)\n", p->defense, p->dodge_chance);
+    
     printf("  Позиция:    (%d, %d)\n", p->x, p->y);
     printf("  Дата:       %s | Время: День %d, %02d:00\n", date_buf, day, hour);
     printf("  Вес:        %d/%d (%s)\n", p->backpack.current_weight, p->backpack.max_weight, state_str[p->backpack.state]);
@@ -99,6 +135,7 @@ void player_search_item(const struct Player *p, const struct Item items[]) {
 void player_write_diary(FILE *out, const struct Player *p, int day, int hour, const struct Item items[]) {
     fprintf(out, "\n==================================\n=== Дневник ===\n");
     fprintf(out, "Фермер: %s | Время: День %d, %02d:00\n", p->name, day, hour);
+    fprintf(out, "HP: %d/%d | Атака: %d | Защита: %d | Золото: %d\n", p->hp, p->max_hp, p->attack, p->defense, p->gold);
     fprintf(out, "Рюкзак (Вес: %d/%d):\n", p->backpack.current_weight, p->backpack.max_weight);
     for (int i = 0; i < MAX_ITEMS; i++) {
         int id = p->backpack.slots[i];

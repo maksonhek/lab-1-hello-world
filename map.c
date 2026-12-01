@@ -5,25 +5,35 @@
 struct Map *map_create(int width, int height, int floor) {
     struct Map *m = malloc(sizeof(struct Map));
     if (!m) return NULL;
-    m->width = width; m->height = height; m->floor = floor;
+    
+    m->width = width; 
+    m->height = height; 
+    m->floor = floor;
+    
     m->grid = malloc(height * sizeof(char *));
-    for (int i = 0; i < height; i++) m->grid[i] = malloc(width * sizeof(char));
+    for (int i = 0; i < height; i++) {
+        m->grid[i] = malloc(width * sizeof(char));
+    }
 
     for (int y = 0; y < height; y++) {
         for (int x = 0; x < width; x++) {
-            if (y == 0 || y == height - 1 || x == 0 || x == width - 1) m->grid[y][x] = CELL_WALL;
-            else {
-                int chance = rand() % 100;
-                if      (chance < 15) m->grid[y][x] = CELL_TREE;
-                else if (chance < 25) m->grid[y][x] = CELL_ROCK;
-                else                  m->grid[y][x] = CELL_FLOOR;
+            if (y == 0 || y == height - 1 || x == 0 || x == width - 1) {
+                m->grid[y][x] = CELL_WALL; 
+            } else {
+                m->grid[y][x] = CELL_FLOOR; 
             }
         }
     }
+
     while (1) {
-        int dx = rand() % (width - 2) + 1; int dy = rand() % (height - 2) + 1;
-        if (m->grid[dy][dx] == CELL_FLOOR) { m->grid[dy][dx] = CELL_DESCEND; break; }
+        int dx = rand() % (width - 2) + 1; 
+        int dy = rand() % (height - 2) + 1;
+        if (m->grid[dy][dx] == CELL_FLOOR) { 
+            m->grid[dy][dx] = CELL_DESCEND; 
+            break; 
+        }
     }
+    
     return m;
 }
 

@@ -4,11 +4,16 @@
 #include "utils.h"
 
 #define HP_MAX_DEFAULT        100
-#define STAMINA_MAX_DEFAULT   50
+#define STAMINA_MAX_DEFAULT   500
 #define GOLD_START            0
-#define BACKPACK_BASE_CAP     20
+#define BACKPACK_BASE_CAP     200
 #define UPGRADE_AMOUNT        10
 #define UPGRADE_COST          50
+
+#define PLAYER_BASE_ATTACK    5
+#define PLAYER_BASE_DEFENSE   2
+#define PLAYER_BASE_CRIT      50  
+#define PLAYER_BASE_DODGE     50
 
 struct Backpack {
     int slots[MAX_ITEMS];
@@ -26,6 +31,10 @@ struct Player {
     int  gold;
     int  x;
     int  y;
+    int  attack;
+    int  defense;
+    int  crit_chance;
+    int  dodge_chance;
     struct Backpack backpack;
 };
 
@@ -38,4 +47,6 @@ void player_search_item(const struct Player *p, const struct Item items[]);
 void player_write_diary(FILE *out, const struct Player *p, int day, int hour, const struct Item items[]);
 void player_buy_upgrade(struct Player *p, const struct Item items[]);
 
-#endif 
+int player_take_damage(struct Player *p, int enemy_attack);
+
+#endif
